@@ -27,14 +27,18 @@
   - Không có món nào → `items: []`
   - Ngày → `YYYY-MM-DD`
     - Hoá đơn Malaysia, Indonesia, Việt Nam ghi ngày trước tháng → đọc theo `dd/mm/yyyy`
+    - Nếu đọc kiểu ngày trước không hợp lệ (vd. `03/14/2015`) thì đổi sang tháng trước
+    - WildReceipt có cả hoá đơn Mỹ (`mm/dd`) lẫn châu Âu (`dd.mm`) → nhãn đúng và dự đoán phải dùng cùng một quy tắc
   - Giờ → `HH:MM` 24h, bỏ giây
   - Tiền → số, bỏ ký hiệu tiền tệ và dấu phân cách hàng nghìn
     - `"RM 4.95"` (SROIE) → `4.95`
     - `"25,000"` (CORD) → `25000`
     - `"45.000"` (hoá đơn Việt) → `45000`
+    - Được phép âm: phiếu điều chỉnh / hoàn tiền (SROIE có hoá đơn tổng `-1.73`)
   - Chuỗi → giữ nguyên như in trên hoá đơn, chỉ gộp khoảng trắng thừa
   - `quantity` > 0, được phép số lẻ (vd. 1.5 kg)
   - Không lấy: giảm giá, phí dịch vụ, tiền khách đưa, tiền thối lại
+- Các quy tắc trên đã viết thành hàm trong [`common/normalize.py`](../common/normalize.py): `parse_money`, `parse_date`, `parse_time`, `parse_quantity`, `clean_text` → script chuyển nhãn và script chấm điểm dùng chung
 
 ## 3. Bộ dữ liệu
 
@@ -72,14 +76,19 @@
 | `total` | `total` | `total.total_price` | `Total_value` | `TOTAL_COST` |
 
 - Ghi chú khi chuyển nhãn:
-  - SROIE: `total` có thể kèm ký hiệu tiền → chuẩn hoá về số
+  - SROIE:
+    - `total` có thể kèm ký hiệu tiền → chuẩn hoá về số
+    - `date` có cả dạng `"20180304"` → `parse_date` đã xử lý
+    - Chữ trong file box có lỗi nhỏ so với nhãn trường (`SDN BND` / `SDN BHD`)
   - CORD:
-    - `menu.cnt` có dạng `"2"`, `"2x"`, `"x2"` → lấy số
-    - Bỏ món con (`menu.sub_*`) và món huỷ (`void_menu.*`)
+    - `menu.cnt` có dạng `"2"`, `"1 x"`, `"x1"`, `"1.00"` → lấy số
+    - `menu`, `sub_total` có khi là object, có khi là list → luôn đưa về list
+    - Món con nằm trong `menu[].sub` → bỏ; bỏ cả món huỷ (`void_menu`)
   - WildReceipt:
     - Nhãn gắn cho từng box, không có liên kết món ↔ số lượng ↔ giá
-    - → Ghép thành món theo hàng ngang khi tạo JSON đúng
+    - → Ghép thành món theo hàng ngang khi tạo JSON đúng (đã làm trong `baselines/sdmgr/to_schema.py`)
     - → Danh sách món của WildReceipt chỉ để tham khảo, không đưa vào bảng kết quả chính
+    - Chữ trong box đã bị bỏ dấu cách → so tên, địa chỉ sau khi bỏ khoảng trắng
   - MC-OCR: `TIMESTAMP` chứa cả ngày và giờ → tách thành `date` và `time`
     - Tên nhãn lấy theo mô tả của ban tổ chức, kiểm tra lại khi tải dữ liệu
 
