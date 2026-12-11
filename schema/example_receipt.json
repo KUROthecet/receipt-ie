@@ -1,0 +1,13 @@
+{
+  "merchant_name": "STARBUCKS STORE #10208",
+  "merchant_address": "11302 EUCLID AVENUE, CLEVELAND, OH",
+  "date": "2015-03-14",
+  "time": "09:42",
+  "items": [
+    { "name": "Grande Latte", "quantity": 1, "unit_price": 4.5, "total_price": 4.5 },
+    { "name": "Extra Shot", "quantity": 1, "unit_price": null, "total_price": 0.45 }
+  ],
+  "subtotal": 4.95,
+  "tax": null,
+  "total": 4.95
+}
