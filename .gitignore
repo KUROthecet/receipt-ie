@@ -35,3 +35,4 @@ venv/
 .idea/
 Thumbs.db
 .DS_Store
+.pytest_cache/
