@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "id": "sroie_train_X00016469612",
+  "dataset": "sroie",
+  "split": "train",
+  "image": {
+    "path": "data/raw/sroie/train/img/X00016469612.jpg",
+    "width": 463,
+    "height": 1013
+  },
+  "ocr_lines": [
+    {
+      "id": "line_0000",
+      "text": "BOOK TA .K(TAMAN DAYA) SDN BND",
+      "polygon": [[50, 82], [440, 82], [440, 121], [50, 121]],
+      "label": "merchant_name",
+      "source_label": "company",
+      "ignore": false
+    }
+  ],
+  "fields": {
+    "merchant_name": "BOOK TA .K (TAMAN DAYA) SDN BHD",
+    "merchant_address": "NO.53 55,57 & 59, JALAN SAGU 18, TAMAN DAYA, 81100 JOHOR BAHRU, JOHOR.",
+    "date": "2018-12-25",
+    "time": null,
+    "items": [],
+    "subtotal": null,
+    "tax": null,
+    "total": 9.0
+  },
+  "annotated_fields": ["merchant_name", "merchant_address", "date", "total"],
+  "source": {
+    "original_id": "X00016469612",
+    "original_split": "train",
+    "annotation_path": "data/raw/sroie/train/entities/X00016469612.txt"
+  }
+}
