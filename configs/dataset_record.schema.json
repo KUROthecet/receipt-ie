@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://receipt-ocr.local/schemas/dataset_record.schema.json",
+  "title": "Canonical receipt dataset record",
+  "description": "One JSONL record per receipt image after converting a source dataset.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "dataset",
+    "split",
+    "image",
+    "ocr_lines",
+    "fields",
+    "annotated_fields",
+    "source"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Globally unique ID, recommended format: <dataset>_<split>_<source-id>."
+    },
+    "dataset": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Source dataset name, for example cord, sroie, or wildreceipt."
+    },
+    "split": {
+      "enum": ["train", "dev", "test"]
+    },
+    "image": {
+      "$ref": "#/$defs/image"
+    },
+    "ocr_lines": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ocrLine"
+      }
+    },
+    "fields": {
+      "$ref": "https://receipt-ocr.local/schemas/receipt.schema.json"
+    },
+    "annotated_fields": {
+      "type": "array",
+      "uniqueItems": true,
+      "description": "Leaf fields supervised by the source dataset. A null value is scored only when its field is listed here.",
+      "items": {
+        "enum": [
+          "merchant_name",
+          "merchant_address",
+          "date",
+          "time",
+          "items.name",
+          "items.quantity",
+          "items.unit_price",
+          "items.total_price",
+          "subtotal",
+          "tax",
+          "total"
+        ]
+      }
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    }
+  },
+  "$defs": {
+    "point": {
+      "type": "array",
+      "prefixItems": [
+        {"type": "number", "minimum": 0},
+        {"type": "number", "minimum": 0}
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "polygon": {
+      "type": "array",
+      "description": "Four corner points in source order; converters must preserve and document the ordering.",
+      "items": {
+        "$ref": "#/$defs/point"
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "width", "height"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "POSIX-style path relative to the project root."
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "ocrLine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text", "polygon", "label", "source_label", "ignore"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text": {
+          "type": "string"
+        },
+        "polygon": {
+          "$ref": "#/$defs/polygon"
+        },
+        "label": {
+          "type": ["string", "null"],
+          "enum": [
+            "merchant_name",
+            "merchant_address",
+            "date",
+            "time",
+            "item_name",
+            "item_quantity",
+            "item_unit_price",
+            "item_total_price",
+            "subtotal",
+            "tax",
+            "total",
+            "other",
+            "ignore",
+            null
+          ],
+          "description": "Normalized semantic label. Null means the source has no line-level semantic label."
+        },
+        "source_label": {
+          "type": ["string", "integer", "null"],
+          "description": "Unmodified label from the source dataset."
+        },
+        "ignore": {
+          "type": "boolean",
+          "description": "True for illegible, empty, or intentionally excluded text regions."
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["original_id", "original_split", "annotation_path"],
+      "properties": {
+        "original_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "original_split": {
+          "type": "string",
+          "minLength": 1
+        },
+        "annotation_path": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}
